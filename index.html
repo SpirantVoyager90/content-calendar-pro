@@ -1,0 +1,1535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Content Calendar Pro (Weekly + Monthly, DnD, Tags, Share)</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --panel:#ffffff;
+      --border:#cfd8dc;
+      --text:#0f172a;
+      --muted:#475569;
+      --accent:#0b5fff;
+      --shadow: 0 1px 0 rgba(15,23,42,.06);
+      --radius: 12px;
+
+      --yt:#fde7e7;
+      --fb:#e7f1ff;
+      --li:#eef2f7;
+      --ig:#fff2cc;
+
+      --chipText:#0f172a;
+
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{ box-sizing:border-box; }
+    body{ margin:0; background:var(--bg); color:var(--text); }
+    .wrap{ max-width: 1280px; margin: 22px auto 64px; padding: 0 16px; }
+
+    .top{
+      display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; justify-content:space-between;
+      margin-bottom: 12px;
+    }
+    h1{ margin:0; font-size: 20px; letter-spacing:.2px; }
+    .sub{ margin:4px 0 0; color:var(--muted); font-size: 13px; }
+
+    .controls{
+      display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; align-items:center;
+    }
+    .group{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 8px;
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    }
+
+    button, input[type="date"], input[type="text"], select{
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    button{ cursor:pointer; }
+    button:hover{ border-color:#94a3b8; }
+    button.primary{
+      background: var(--accent);
+      border-color: var(--accent);
+      color:#fff;
+    }
+    button.primary:hover{ filter: brightness(.95); }
+    button.danger{
+      border-color:#ef4444;
+      color:#b91c1c;
+      background:#fff;
+    }
+    button.danger:hover{ background:#fff5f5; }
+
+    .pill{
+      padding: 8px 10px;
+      border-radius: 999px;
+      background:#eef2ff;
+      border:1px solid #c7d2fe;
+      font-size:13px;
+      color:#1e293b;
+      user-select:none;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap: 12px;
+      align-items:start;
+    }
+
+    @media (max-width: 980px){
+      .layout{ grid-template-columns: 1fr; }
+    }
+
+    .side{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .side header{
+      padding: 12px 12px 10px;
+      border-bottom:1px solid var(--border);
+    }
+    .side header h2{ margin:0; font-size: 13px; letter-spacing:.06em; text-transform:uppercase; color:#334155;}
+    .side .content{ padding: 12px; display:grid; gap: 12px; }
+
+    .field label{
+      display:block;
+      font-size: 12px;
+      color:#334155;
+      font-weight:800;
+      margin-bottom:6px;
+    }
+    .field input[type="text"]{ width:100%; }
+    .field select{ width:100%; }
+    .checkgrid{ display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+    .check{
+      display:flex; gap:8px; align-items:center;
+      border:1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 13px;
+      background:#fff;
+    }
+    .check input{ transform: translateY(1px); }
+
+    .hint{
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.3;
+    }
+    .hint code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      font-size: 11px;
+      background:#f1f5f9;
+      padding: 2px 6px;
+      border-radius: 7px;
+      border:1px solid var(--border);
+    }
+
+    /* Main board shell */
+    .main{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .toolbar{
+      padding: 10px 12px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .viewTabs{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .tab{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 13px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .tab.active{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(11,95,255,.12);
+    }
+
+    /* Week view table */
+    table{ width:100%; border-collapse: separate; border-spacing:0; table-layout: fixed; }
+    thead th{
+      background:#eef2ff;
+      border-bottom:1px solid var(--border);
+      color:#1e293b;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 10px;
+    }
+    thead th:first-child{ text-align:left; width: 132px; background:#e2e8f0; }
+    tbody th{
+      text-align:left;
+      padding: 12px 10px;
+      font-size: 13px;
+      letter-spacing:.02em;
+      border-right:1px solid var(--border);
+      vertical-align:top;
+      user-select:none;
+    }
+    tbody tr + tr th, tbody tr + tr td{ border-top:1px solid var(--border); }
+    td{ padding: 0; vertical-align: top; border-left:1px solid var(--border); }
+
+    .row-yt th{ background: var(--yt); }
+    .row-fb th{ background: var(--fb); }
+    .row-li th{ background: var(--li); }
+    .row-ig th{ background: var(--ig); }
+
+    .daylabel{ display:flex; flex-direction:column; gap:2px; align-items:flex-start; }
+    .daylabel .dow{ font-weight:900; font-size: 12px; }
+    .daylabel .date{ font-weight:600; font-size: 12px; color:var(--muted); text-transform:none; letter-spacing:0; }
+
+    .cell{
+      min-height: 132px;
+      padding: 10px;
+      background:#fff;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .cell.over{
+      outline: 3px solid rgba(11,95,255,.22);
+      outline-offset: -3px;
+      background:#fbfdff;
+    }
+
+    .cellHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .cellHead .mini{ font-size: 11px; color: var(--muted); user-select:none; }
+    .addBtn{
+      padding: 6px 8px;
+      border-radius: 10px;
+      border:1px dashed #94a3b8;
+      background:#fff;
+      font-size: 12px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .addBtn:hover{ border-color:#64748b; }
+
+    .card{
+      border:1px solid var(--border);
+      border-radius: 12px;
+      background:#fff;
+      padding: 8px;
+      box-shadow: 0 1px 0 rgba(15,23,42,.04);
+      cursor: grab;
+    }
+    .card:active{ cursor:grabbing; }
+    .card.dragging{ opacity:.6; }
+    .cardTop{
+      display:flex; gap:8px; align-items:flex-start; justify-content:space-between;
+    }
+    .cardTitle{
+      font-size: 12px;
+      font-weight: 900;
+      line-height:1.2;
+      word-break: break-word;
+    }
+    .cardIdea{
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      line-height:1.25;
+      word-break: break-word;
+    }
+    .chipRow{
+      margin-top: 8px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .chip{
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border:1px solid rgba(15,23,42,.12);
+      color: var(--chipText);
+      user-select:none;
+    }
+
+    .cardActions{
+      display:flex; gap:6px;
+    }
+    .iconBtn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .iconBtn:hover{ border-color:#94a3b8; }
+
+    /* Month view */
+    .month{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-top:1px solid var(--border);
+    }
+    .monthHead{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-bottom:1px solid var(--border);
+      background:#eef2ff;
+    }
+    .monthHead div{
+      padding: 10px;
+      font-size: 12px;
+      font-weight:900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      border-left:1px solid var(--border);
+    }
+    .monthHead div:first-child{ border-left:none; }
+
+    .mday{
+      min-height: 140px;
+      border-left:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+      padding: 10px;
+      background:#fff;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .mday:nth-child(7n+1){ border-left:none; }
+    .mday.over{
+      outline: 3px solid rgba(11,95,255,.22);
+      outline-offset:-3px;
+      background:#fbfdff;
+    }
+    .mdayTop{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .mdate{
+      font-weight: 900;
+      font-size: 12px;
+      color:#1e293b;
+      user-select:none;
+    }
+    .mmeta{
+      font-size: 11px;
+      color: var(--muted);
+      user-select:none;
+    }
+    .mstack{ display:grid; gap:8px; }
+
+    .platformBadge{
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border:1px solid rgba(15,23,42,.12);
+      background:#fff;
+      user-select:none;
+    }
+    .pb-youtube{ background: var(--yt); }
+    .pb-facebook{ background: var(--fb); }
+    .pb-linkedin{ background: var(--li); }
+    .pb-instagram{ background: var(--ig); }
+
+    /* Modals */
+    .backdrop{
+      position:fixed;
+      inset:0;
+      background: rgba(15,23,42,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal{
+      width: min(720px, 100%);
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(2,6,23,.25);
+      overflow:hidden;
+    }
+    .modal header{
+      padding: 14px 14px 10px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .modal header h2{ margin:0; font-size: 14px; letter-spacing:.02em; }
+    .modal header p{ margin:4px 0 0; font-size: 12px; color: var(--muted); }
+    .modal .content{ padding: 14px; display:grid; gap:12px; }
+    .modal footer{
+      padding: 12px 14px;
+      border-top:1px solid var(--border);
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+    textarea{
+      width:100%;
+      min-height: 90px;
+      resize: vertical;
+      border:1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+      outline:none;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(11,95,255,.14);
+      outline:none;
+    }
+    .row2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 720px){
+      .row2{ grid-template-columns: 1fr; }
+    }
+
+    .tagPick{
+      display:flex; flex-wrap:wrap; gap:8px;
+      border:1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background:#fff;
+    }
+    .tagOpt{
+      display:flex; align-items:center; gap:8px;
+      border:1px solid rgba(15,23,42,.12);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor:pointer;
+      user-select:none;
+      background:#fff;
+    }
+    .tagOpt input{ margin:0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Content Calendar Pro</h1>
+        <p class="sub">Weekly + monthly views, drag-and-drop, tags with chips, filters/search, and shareable URL state.</p>
+      </div>
+
+      <div class="controls">
+        <div class="group">
+          <button id="prev" aria-label="Previous">◀</button>
+          <div class="pill" id="rangeLabel"></div>
+          <button id="next" aria-label="Next">▶</button>
+          <input id="anchorDate" type="date" />
+        </div>
+
+        <div class="group">
+          <button id="applyRecurring" class="primary">Apply recurring formats</button>
+          <button id="copyLink">Copy share link</button>
+          <button id="clearRange" class="danger">Clear current view</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- Sidebar -->
+      <aside class="side">
+        <header><h2>Filters</h2></header>
+        <div class="content">
+          <div class="field">
+            <label for="search">Search</label>
+            <input id="search" type="text" placeholder="Search format, idea, tags…" />
+          </div>
+
+          <div class="field">
+            <label>Platforms</label>
+            <div class="checkgrid" id="platformChecks"></div>
+          </div>
+
+          <div class="field">
+            <label for="tagFilter">Tags</label>
+            <select id="tagFilter" multiple size="6"></select>
+            <div class="hint">Tip: Use Ctrl/Cmd to multi-select in this box. Or just type tag words into search.</div>
+          </div>
+
+          <div class="field">
+            <label>Quick actions</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="newPost" class="primary">New post</button>
+              <button id="exportJSON">Export JSON</button>
+              <button id="importJSON">Import JSON</button>
+            </div>
+          </div>
+
+          <div class="hint">
+            Drag a card to another day/platform lane. Month view drops change the day (platform stays the same).
+            Share links store your plan in the URL hash as compact JSON.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+        <div class="toolbar">
+          <div class="viewTabs">
+            <div class="tab active" id="tabWeek">Week</div>
+            <div class="tab" id="tabMonth">Month</div>
+          </div>
+
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="hint">Anchor date drives the week/month shown.</span>
+          </div>
+        </div>
+
+        <div id="viewWeek"></div>
+        <div id="viewMonth" style="display:none;"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit/Create modal -->
+  <div class="backdrop" id="editBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <header>
+        <div>
+          <h2 id="editTitle">Edit post</h2>
+          <p id="editSubtitle"></p>
+        </div>
+        <button id="closeEdit">✕</button>
+      </header>
+
+      <div class="content">
+        <div class="row2">
+          <div class="field">
+            <label for="editPlatform">Platform</label>
+            <select id="editPlatform"></select>
+          </div>
+          <div class="field">
+            <label for="editDate">Date</label>
+            <input id="editDate" type="date" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="editFormat">Format (headline)</label>
+            <input id="editFormat" type="text" placeholder="e.g., How-to Video" />
+          </div>
+          <div class="field">
+            <label for="editTags">Tags</label>
+            <div class="tagPick" id="tagPick"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="editIdea">Post idea (details)</label>
+          <textarea id="editIdea" placeholder="What is it, who owns it, link, CTA, etc."></textarea>
+        </div>
+      </div>
+
+      <footer>
+        <button id="deletePost" class="danger">Delete</button>
+        <button id="savePost" class="primary">Save</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- JSON modal -->
+  <div class="backdrop" id="jsonBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" style="width:min(860px,100%);">
+      <header>
+        <div>
+          <h2 id="jsonTitle">Export / Import JSON</h2>
+          <p class="sub" style="margin:4px 0 0; font-size:12px;">Use this for backup or cross-device transfer.</p>
+        </div>
+        <button id="closeJSON">✕</button>
+      </header>
+      <div class="content">
+        <div class="field">
+          <label for="jsonText">JSON</label>
+          <textarea id="jsonText" spellcheck="false" style="min-height:260px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;"></textarea>
+        </div>
+      </div>
+      <footer>
+        <button id="copyJSONBtn">Copy</button>
+        <button id="loadJSONBtn" class="primary">Load</button>
+      </footer>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   Config
+========================= */
+const PLATFORMS = [
+  { id:"youtube", name:"YouTube", rowClass:"row-yt", badgeClass:"pb-youtube" },
+  { id:"facebook", name:"Facebook", rowClass:"row-fb", badgeClass:"pb-facebook" },
+  { id:"linkedin", name:"LinkedIn", rowClass:"row-li", badgeClass:"pb-linkedin" },
+  { id:"instagram", name:"Instagram", rowClass:"row-ig", badgeClass:"pb-instagram" },
+];
+
+// Tags + chip colors (simple, legible defaults)
+const TAGS = [
+  { id:"Kickoff", color:"#dbeafe" },
+  { id:"Script", color:"#fef3c7" },
+  { id:"Edit", color:"#e9d5ff" },
+  { id:"Localization", color:"#dcfce7" },
+  { id:"Launch", color:"#fee2e2" },
+  { id:"Review", color:"#e2e8f0" },
+];
+
+const RECURRING_FORMATS = {
+  youtube:   { 0:"How-to Video", 1:"How-to Video", 2:"How-to Video" },
+  facebook:  { 0:"Best Recipes", 1:"Best Recipes", 2:"Best Recipes" },
+  linkedin:  { 0:"Career Goals", 1:"Career Goals", 2:"Career Goals" },
+  instagram: { 0:"Campaign Beta",1:"Campaign Beta",2:"Campaign Beta" },
+};
+
+const STORAGE_KEY = "content_calendar_pro_state_v1";
+
+/* =========================
+   State
+========================= */
+/**
+ * items: Array<{
+ *  id: string,
+ *  platform: "youtube"|"facebook"|"linkedin"|"instagram",
+ *  date: "YYYY-MM-DD",
+ *  format: string,
+ *  idea: string,
+ *  tags: string[]
+ * }>
+ */
+let state = {
+  anchorDate: toISODate(new Date()),
+  view: "week", // "week" | "month"
+  items: []
+};
+
+let draggingId = null;
+let editId = null;
+let jsonMode = "export"; // or "import"
+
+/* =========================
+   DOM
+========================= */
+const rangeLabel = document.getElementById("rangeLabel");
+const anchorDateInput = document.getElementById("anchorDate");
+const tabWeek = document.getElementById("tabWeek");
+const tabMonth = document.getElementById("tabMonth");
+const viewWeek = document.getElementById("viewWeek");
+const viewMonth = document.getElementById("viewMonth");
+
+const searchInput = document.getElementById("search");
+const platformChecks = document.getElementById("platformChecks");
+const tagFilter = document.getElementById("tagFilter");
+
+const editBackdrop = document.getElementById("editBackdrop");
+const editTitle = document.getElementById("editTitle");
+const editSubtitle = document.getElementById("editSubtitle");
+const editPlatform = document.getElementById("editPlatform");
+const editDate = document.getElementById("editDate");
+const editFormat = document.getElementById("editFormat");
+const editIdea = document.getElementById("editIdea");
+const tagPick = document.getElementById("tagPick");
+
+const jsonBackdrop = document.getElementById("jsonBackdrop");
+const jsonText = document.getElementById("jsonText");
+const jsonTitle = document.getElementById("jsonTitle");
+
+/* =========================
+   Helpers
+========================= */
+function pad2(n){ return String(n).padStart(2,"0"); }
+function toISODate(d){
+  const dt = new Date(d);
+  return `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`;
+}
+function parseISODate(s){
+  const [y,m,d] = s.split("-").map(Number);
+  return new Date(y, m-1, d);
+}
+function addDays(date, n){
+  const d = new Date(date);
+  d.setDate(d.getDate() + n);
+  return d;
+}
+function startOfWeekMonday(date){
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = d.getDay(); // 0..6
+  const diff = (day === 0) ? -6 : (1 - day);
+  d.setDate(d.getDate() + diff);
+  d.setHours(0,0,0,0);
+  return d;
+}
+function startOfMonth(date){
+  const d = new Date(date.getFullYear(), date.getMonth(), 1);
+  d.setHours(0,0,0,0);
+  return d;
+}
+function endOfMonth(date){
+  const d = new Date(date.getFullYear(), date.getMonth()+1, 0);
+  d.setHours(0,0,0,0);
+  return d;
+}
+function prettyDate(d){
+  return new Intl.DateTimeFormat(undefined, { month:"short", day:"numeric" }).format(d);
+}
+function prettyMonth(date){
+  return new Intl.DateTimeFormat(undefined, { month:"long", year:"numeric" }).format(date);
+}
+function uid(){
+  return "p_" + Math.random().toString(36).slice(2,9) + "_" + Date.now().toString(36);
+}
+
+/* Base64 helpers for UTF-8 */
+function b64encodeUTF8(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64decodeUTF8(b64){
+  const safe = b64.replace(/-/g,'+').replace(/_/g,'/');
+  const padded = safe + "===".slice((safe.length + 3) % 4);
+  const bin = atob(padded);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/* =========================
+   Filters
+========================= */
+let filter = {
+  q: "",
+  platforms: new Set(PLATFORMS.map(p=>p.id)),
+  tags: new Set() // if empty => no tag filter
+};
+
+function filteredItems(items){
+  const q = (filter.q || "").trim().toLowerCase();
+  const tagsOn = filter.tags.size > 0;
+
+  return items.filter(it => {
+    if(!filter.platforms.has(it.platform)) return false;
+
+    if(tagsOn){
+      const hasAny = it.tags?.some(t => filter.tags.has(t));
+      if(!hasAny) return false;
+    }
+
+    if(q){
+      const hay = [
+        it.format || "",
+        it.idea || "",
+        (it.tags || []).join(" ")
+      ].join(" ").toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+
+    return true;
+  });
+}
+
+/* =========================
+   Persistence + Share URL
+========================= */
+function persist(){
+  // localStorage backup
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+  // update URL hash for shareable state
+  const payload = {
+    v: 1,
+    a: state.anchorDate,
+    view: state.view,
+    items: state.items
+  };
+  const encoded = b64encodeUTF8(JSON.stringify(payload));
+  history.replaceState(null, "", location.pathname + location.search + "#" + encoded);
+}
+
+function loadFromLocal(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) return false;
+  try{
+    const parsed = JSON.parse(raw);
+    if(parsed && typeof parsed === "object" && Array.isArray(parsed.items)){
+      state = { ...state, ...parsed };
+      return true;
+    }
+  }catch{}
+  return false;
+}
+
+function loadFromHash(){
+  const h = (location.hash || "").replace(/^#/,"").trim();
+  if(!h) return false;
+  try{
+    const json = b64decodeUTF8(h);
+    const parsed = JSON.parse(json);
+    if(parsed && parsed.v === 1 && Array.isArray(parsed.items)){
+      state.anchorDate = parsed.a || state.anchorDate;
+      state.view = parsed.view || state.view;
+      state.items = parsed.items || [];
+      return true;
+    }
+  }catch{}
+  return false;
+}
+
+/* =========================
+   Rendering
+========================= */
+function render(){
+  anchorDateInput.value = state.anchorDate;
+
+  // tabs
+  const isWeek = state.view === "week";
+  tabWeek.classList.toggle("active", isWeek);
+  tabMonth.classList.toggle("active", !isWeek);
+  viewWeek.style.display = isWeek ? "block" : "none";
+  viewMonth.style.display = isWeek ? "none" : "block";
+
+  // label
+  const anchor = parseISODate(state.anchorDate);
+  if(isWeek){
+    const mon = startOfWeekMonday(anchor);
+    const sun = addDays(mon, 6);
+    rangeLabel.textContent = `${prettyDate(mon)} – ${prettyDate(sun)} • ${sun.getFullYear()}`;
+    renderWeek(mon);
+  }else{
+    rangeLabel.textContent = `${prettyMonth(anchor)}`;
+    renderMonth(anchor);
+  }
+
+  persist();
+}
+
+function renderWeek(mon){
+  const days = Array.from({length:7}, (_,i)=> addDays(mon, i));
+  const dayISOs = days.map(toISODate);
+
+  const items = filteredItems(state.items);
+
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const trh = document.createElement("tr");
+
+  const th0 = document.createElement("th");
+  th0.textContent = "Platform";
+  trh.appendChild(th0);
+
+  const dow = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  for(let i=0;i<7;i++){
+    const th = document.createElement("th");
+    const wrap = document.createElement("div");
+    wrap.className = "daylabel";
+    const a = document.createElement("div");
+    a.className = "dow"; a.textContent = dow[i];
+    const b = document.createElement("div");
+    b.className = "date"; b.textContent = prettyDate(days[i]);
+    wrap.appendChild(a); wrap.appendChild(b);
+    th.appendChild(wrap);
+    trh.appendChild(th);
+  }
+  thead.appendChild(trh);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  for(const p of PLATFORMS){
+    const tr = document.createElement("tr");
+    tr.className = p.rowClass;
+
+    const th = document.createElement("th");
+    th.textContent = p.name;
+    tr.appendChild(th);
+
+    for(let di=0; di<7; di++){
+      const td = document.createElement("td");
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.dataset.dropPlatform = p.id;
+      cell.dataset.dropDate = dayISOs[di];
+
+      const head = document.createElement("div");
+      head.className = "cellHead";
+      const mini = document.createElement("div");
+      mini.className = "mini";
+      mini.textContent = "Drop here";
+      const add = document.createElement("div");
+      add.className = "addBtn";
+      add.textContent = "+ Add";
+      add.addEventListener("click", () => openEditor(null, { platform:p.id, date: dayISOs[di] }));
+      head.appendChild(mini);
+      head.appendChild(add);
+      cell.appendChild(head);
+
+      // droppable
+      wireDrop(cell, (itemId) => {
+        moveItem(itemId, { platform:p.id, date: dayISOs[di] });
+      });
+
+      // cards in this cell
+      const list = items
+        .filter(it => it.platform === p.id && it.date === dayISOs[di])
+        .sort((a,b)=> (a.format||"").localeCompare(b.format||""));
+
+      for(const it of list){
+        cell.appendChild(renderCard(it));
+      }
+
+      td.appendChild(cell);
+      tr.appendChild(td);
+    }
+
+    tbody.appendChild(tr);
+  }
+
+  table.appendChild(tbody);
+  viewWeek.innerHTML = "";
+  viewWeek.appendChild(table);
+}
+
+function renderMonth(anchor){
+  const first = startOfMonth(anchor);
+  const last = endOfMonth(anchor);
+
+  // month grid runs from Monday of the week containing the 1st
+  const gridStart = startOfWeekMonday(first);
+  const gridEnd = addDays(startOfWeekMonday(last), 6);
+
+  const days = [];
+  for(let d = new Date(gridStart); d <= gridEnd; d = addDays(d, 1)){
+    days.push(new Date(d));
+  }
+
+  const items = filteredItems(state.items);
+
+  // header row
+  const head = document.createElement("div");
+  head.className = "monthHead";
+  const dows = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  dows.forEach(x => {
+    const el = document.createElement("div");
+    el.textContent = x;
+    head.appendChild(el);
+  });
+
+  const grid = document.createElement("div");
+  grid.className = "month";
+
+  for(const day of days){
+    const iso = toISODate(day);
+    const box = document.createElement("div");
+    box.className = "mday";
+    box.dataset.dropDate = iso;
+
+    const top = document.createElement("div");
+    top.className = "mdayTop";
+
+    const left = document.createElement("div");
+    left.innerHTML = `<div class="mdate">${day.getDate()}</div><div class="mmeta">${prettyDate(day)}</div>`;
+    const right = document.createElement("div");
+    right.style.display = "flex";
+    right.style.gap = "8px";
+    const add = document.createElement("div");
+    add.className = "addBtn";
+    add.textContent = "+ Add";
+    add.addEventListener("click", () => openEditor(null, { date: iso }));
+    right.appendChild(add);
+
+    top.appendChild(left);
+    top.appendChild(right);
+
+    const stack = document.createElement("div");
+    stack.className = "mstack";
+
+    // droppable: month drop changes date only (platform stays same)
+    wireDrop(box, (itemId) => {
+      moveItem(itemId, { date: iso });
+    });
+
+    // items for that day (across platforms)
+    const dayItems = items
+      .filter(it => it.date === iso)
+      .sort((a,b)=> a.platform.localeCompare(b.platform));
+
+    for(const it of dayItems){
+      // month card variant
+      const card = document.createElement("div");
+      card.className = "card";
+      card.draggable = true;
+      card.dataset.itemId = it.id;
+      card.addEventListener("dragstart", (e)=> onDragStart(e, it.id, card));
+      card.addEventListener("dragend", (e)=> onDragEnd(e, card));
+
+      const topRow = document.createElement("div");
+      topRow.className = "cardTop";
+
+      const leftBox = document.createElement("div");
+      leftBox.style.display = "grid";
+      leftBox.style.gap = "6px";
+
+      const pb = document.createElement("span");
+      pb.className = `platformBadge ${PLATFORMS.find(p=>p.id===it.platform)?.badgeClass || ""}`;
+      pb.textContent = PLATFORMS.find(p=>p.id===it.platform)?.name || it.platform;
+
+      const title = document.createElement("div");
+      title.className = "cardTitle";
+      title.textContent = it.format || "(No format)";
+
+      leftBox.appendChild(pb);
+      leftBox.appendChild(title);
+
+      const actions = document.createElement("div");
+      actions.className = "cardActions";
+      const edit = document.createElement("button");
+      edit.className = "iconBtn";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", ()=> openEditor(it.id));
+      actions.appendChild(edit);
+
+      topRow.appendChild(leftBox);
+      topRow.appendChild(actions);
+
+      card.appendChild(topRow);
+
+      if(it.idea){
+        const idea = document.createElement("div");
+        idea.className = "cardIdea";
+        idea.textContent = it.idea.length > 140 ? it.idea.slice(0,140) + "…" : it.idea;
+        card.appendChild(idea);
+      }
+
+      const chips = renderChips(it.tags || []);
+      if(chips) card.appendChild(chips);
+
+      stack.appendChild(card);
+    }
+
+    box.appendChild(top);
+    box.appendChild(stack);
+
+    // dim days outside month
+    if(day.getMonth() !== anchor.getMonth()){
+      box.style.background = "#f8fafc";
+      box.style.color = "#64748b";
+    }
+
+    grid.appendChild(box);
+  }
+
+  viewMonth.innerHTML = "";
+  viewMonth.appendChild(head);
+  viewMonth.appendChild(grid);
+}
+
+function renderCard(it){
+  const card = document.createElement("div");
+  card.className = "card";
+  card.draggable = true;
+  card.dataset.itemId = it.id;
+
+  card.addEventListener("dragstart", (e)=> onDragStart(e, it.id, card));
+  card.addEventListener("dragend", (e)=> onDragEnd(e, card));
+
+  const top = document.createElement("div");
+  top.className = "cardTop";
+
+  const title = document.createElement("div");
+  title.className = "cardTitle";
+  title.textContent = it.format || "(No format)";
+
+  const actions = document.createElement("div");
+  actions.className = "cardActions";
+
+  const edit = document.createElement("button");
+  edit.className = "iconBtn";
+  edit.textContent = "Edit";
+  edit.addEventListener("click", ()=> openEditor(it.id));
+
+  actions.appendChild(edit);
+  top.appendChild(title);
+  top.appendChild(actions);
+
+  const idea = document.createElement("div");
+  idea.className = "cardIdea";
+  idea.textContent = it.idea || "";
+  if(!it.idea){
+    idea.textContent = "Click Edit to add details…";
+    idea.style.color = "#94a3b8";
+    idea.style.fontStyle = "italic";
+  }
+
+  card.appendChild(top);
+  card.appendChild(idea);
+
+  const chips = renderChips(it.tags || []);
+  if(chips) card.appendChild(chips);
+
+  return card;
+}
+
+function renderChips(tags){
+  if(!tags || tags.length === 0) return null;
+  const row = document.createElement("div");
+  row.className = "chipRow";
+  for(const t of tags){
+    const def = TAGS.find(x=>x.id===t);
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.textContent = t;
+    if(def?.color){
+      chip.style.background = def.color;
+    }
+    row.appendChild(chip);
+  }
+  return row;
+}
+
+/* =========================
+   Drag & Drop
+========================= */
+function onDragStart(e, id, el){
+  draggingId = id;
+  el.classList.add("dragging");
+  try{
+    e.dataTransfer.setData("text/plain", id);
+    e.dataTransfer.effectAllowed = "move";
+  }catch{}
+}
+function onDragEnd(e, el){
+  el.classList.remove("dragging");
+  draggingId = null;
+}
+
+function wireDrop(target, onDropMove){
+  target.addEventListener("dragover", (e)=>{
+    e.preventDefault();
+    target.classList.add("over");
+    try{ e.dataTransfer.dropEffect = "move"; }catch{}
+  });
+  target.addEventListener("dragleave", ()=>{
+    target.classList.remove("over");
+  });
+  target.addEventListener("drop", (e)=>{
+    e.preventDefault();
+    target.classList.remove("over");
+    const id = e.dataTransfer?.getData("text/plain") || draggingId;
+    if(!id) return;
+    onDropMove(id);
+  });
+}
+
+function moveItem(id, patch){
+  const idx = state.items.findIndex(x=>x.id===id);
+  if(idx < 0) return;
+  state.items[idx] = { ...state.items[idx], ...patch };
+  render();
+}
+
+/* =========================
+   Editor
+========================= */
+function openEditor(id, preset=null){
+  editId = id;
+
+  // platform options
+  editPlatform.innerHTML = "";
+  for(const p of PLATFORMS){
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.name;
+    editPlatform.appendChild(opt);
+  }
+
+  // tag picker
+  tagPick.innerHTML = "";
+  for(const t of TAGS){
+    const lab = document.createElement("label");
+    lab.className = "tagOpt";
+    lab.style.background = t.color;
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.value = t.id;
+    const sp = document.createElement("span");
+    sp.textContent = t.id;
+    lab.appendChild(cb);
+    lab.appendChild(sp);
+    tagPick.appendChild(lab);
+  }
+
+  let item = null;
+  if(id){
+    item = state.items.find(x=>x.id===id) || null;
+  }
+
+  const anchor = parseISODate(state.anchorDate);
+  const mon = startOfWeekMonday(anchor);
+  const defaultDate = toISODate(mon);
+
+  const val = item ? item : {
+    id: null,
+    platform: "youtube",
+    date: defaultDate,
+    format: "",
+    idea: "",
+    tags: []
+  };
+
+  // apply preset overrides
+  if(preset){
+    if(preset.platform) val.platform = preset.platform;
+    if(preset.date) val.date = preset.date;
+  }
+
+  editTitle.textContent = item ? "Edit post" : "New post";
+  const pName = PLATFORMS.find(p=>p.id===val.platform)?.name || val.platform;
+  editSubtitle.textContent = `${pName} • ${val.date}`;
+
+  editPlatform.value = val.platform;
+  editDate.value = val.date;
+  editFormat.value = val.format || "";
+  editIdea.value = val.idea || "";
+
+  // check tags
+  const tagSet = new Set(val.tags || []);
+  [...tagPick.querySelectorAll("input[type=checkbox]")].forEach(cb => {
+    cb.checked = tagSet.has(cb.value);
+  });
+
+  document.getElementById("deletePost").style.display = item ? "inline-block" : "none";
+
+  editBackdrop.style.display = "flex";
+  editBackdrop.setAttribute("aria-hidden","false");
+  setTimeout(()=> editFormat.focus(), 0);
+}
+
+function closeEditor(){
+  editBackdrop.style.display = "none";
+  editBackdrop.setAttribute("aria-hidden","true");
+  editId = null;
+}
+
+document.getElementById("closeEdit").addEventListener("click", closeEditor);
+editBackdrop.addEventListener("click", (e)=> { if(e.target === editBackdrop) closeEditor(); });
+
+document.getElementById("savePost").addEventListener("click", ()=>{
+  const tags = [...tagPick.querySelectorAll("input[type=checkbox]:checked")].map(x=>x.value);
+
+  const payload = {
+    platform: editPlatform.value,
+    date: editDate.value,
+    format: editFormat.value.trim(),
+    idea: editIdea.value.trim(),
+    tags
+  };
+
+  if(!payload.date){
+    alert("Please choose a date.");
+    return;
+  }
+
+  if(editId){
+    const idx = state.items.findIndex(x=>x.id===editId);
+    if(idx >= 0){
+      state.items[idx] = { ...state.items[idx], ...payload };
+    }
+  }else{
+    state.items.push({ id: uid(), ...payload });
+  }
+
+  closeEditor();
+  render();
+});
+
+document.getElementById("deletePost").addEventListener("click", ()=>{
+  if(!editId) return;
+  const ok = confirm("Delete this post?");
+  if(!ok) return;
+  state.items = state.items.filter(x=>x.id !== editId);
+  closeEditor();
+  render();
+});
+
+/* =========================
+   Sidebar filters UI
+========================= */
+function initFilterUI(){
+  // platform checkboxes
+  platformChecks.innerHTML = "";
+  for(const p of PLATFORMS){
+    const lab = document.createElement("label");
+    lab.className = "check";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = true;
+    cb.value = p.id;
+    cb.addEventListener("change", ()=>{
+      if(cb.checked) filter.platforms.add(p.id);
+      else filter.platforms.delete(p.id);
+      render();
+    });
+    const sp = document.createElement("span");
+    sp.textContent = p.name;
+    lab.appendChild(cb);
+    lab.appendChild(sp);
+    platformChecks.appendChild(lab);
+  }
+
+  // tag filter options
+  tagFilter.innerHTML = "";
+  for(const t of TAGS){
+    const opt = document.createElement("option");
+    opt.value = t.id;
+    opt.textContent = t.id;
+    tagFilter.appendChild(opt);
+  }
+
+  tagFilter.addEventListener("change", ()=>{
+    const selected = [...tagFilter.selectedOptions].map(o=>o.value);
+    filter.tags = new Set(selected);
+    render();
+  });
+
+  searchInput.addEventListener("input", ()=>{
+    filter.q = searchInput.value;
+    render();
+  });
+}
+
+/* =========================
+   JSON import/export
+========================= */
+function openJSON(mode){
+  jsonMode = mode;
+  jsonBackdrop.style.display = "flex";
+  jsonBackdrop.setAttribute("aria-hidden","false");
+  if(mode === "export"){
+    jsonTitle.textContent = "Export JSON";
+    jsonText.value = JSON.stringify(state, null, 2);
+    jsonText.focus(); jsonText.select();
+  }else{
+    jsonTitle.textContent = "Import JSON";
+    jsonText.value = "";
+    jsonText.focus();
+  }
+}
+function closeJSON(){
+  jsonBackdrop.style.display = "none";
+  jsonBackdrop.setAttribute("aria-hidden","true");
+}
+document.getElementById("closeJSON").addEventListener("click", closeJSON);
+jsonBackdrop.addEventListener("click", (e)=> { if(e.target === jsonBackdrop) closeJSON(); });
+
+document.getElementById("copyJSONBtn").addEventListener("click", async ()=>{
+  try{
+    await navigator.clipboard.writeText(jsonText.value);
+    alert("Copied.");
+  }catch{
+    alert("Copy failed. You can manually copy the text.");
+  }
+});
+
+document.getElementById("loadJSONBtn").addEventListener("click", ()=>{
+  const raw = jsonText.value.trim();
+  if(!raw){ alert("Paste JSON first."); return; }
+  try{
+    const parsed = JSON.parse(raw);
+    if(!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items)){
+      alert("JSON must contain an 'items' array.");
+      return;
+    }
+    // Soft-merge: replace entire state
+    state = { ...state, ...parsed };
+    // Ensure required fields
+    if(!state.anchorDate) state.anchorDate = toISODate(new Date());
+    if(!state.view) state.view = "week";
+    closeJSON();
+    render();
+    alert("Loaded.");
+  }catch(err){
+    alert("Invalid JSON: " + err.message);
+  }
+});
+
+/* =========================
+   Controls
+========================= */
+document.getElementById("prev").addEventListener("click", ()=>{
+  const a = parseISODate(state.anchorDate);
+  if(state.view === "week"){
+    state.anchorDate = toISODate(addDays(a, -7));
+  }else{
+    state.anchorDate = toISODate(new Date(a.getFullYear(), a.getMonth()-1, 1));
+  }
+  render();
+});
+
+document.getElementById("next").addEventListener("click", ()=>{
+  const a = parseISODate(state.anchorDate);
+  if(state.view === "week"){
+    state.anchorDate = toISODate(addDays(a, +7));
+  }else{
+    state.anchorDate = toISODate(new Date(a.getFullYear(), a.getMonth()+1, 1));
+  }
+  render();
+});
+
+anchorDateInput.addEventListener("change", ()=>{
+  if(!anchorDateInput.value) return;
+  state.anchorDate = anchorDateInput.value;
+  render();
+});
+
+tabWeek.addEventListener("click", ()=>{
+  state.view = "week";
+  render();
+});
+tabMonth.addEventListener("click", ()=>{
+  state.view = "month";
+  render();
+});
+
+document.getElementById("newPost").addEventListener("click", ()=> openEditor(null));
+document.getElementById("exportJSON").addEventListener("click", ()=> openJSON("export"));
+document.getElementById("importJSON").addEventListener("click", ()=> openJSON("import"));
+
+document.getElementById("applyRecurring").addEventListener("click", ()=>{
+  // Non-destructive: for the current week, ensure a "format-only" starter post exists if none for Mon–Wed
+  const anchor = parseISODate(state.anchorDate);
+  const mon = startOfWeekMonday(anchor);
+
+  for(const p of PLATFORMS){
+    const plan = RECURRING_FORMATS[p.id] || {};
+    for(const k of Object.keys(plan)){
+      const di = Number(k);
+      const date = toISODate(addDays(mon, di));
+      const hasAny = state.items.some(it => it.platform===p.id && it.date===date);
+      if(!hasAny){
+        state.items.push({
+          id: uid(),
+          platform: p.id,
+          date,
+          format: plan[di],
+          idea: "",
+          tags: []
+        });
+      }
+    }
+  }
+
+  render();
+});
+
+document.getElementById("clearRange").addEventListener("click", ()=>{
+  const ok = confirm("Clear items in the current view range (week or month), respecting current filters? (Filtered-out items will be kept.)");
+  if(!ok) return;
+
+  const anchor = parseISODate(state.anchorDate);
+  let start, end;
+
+  if(state.view === "week"){
+    start = startOfWeekMonday(anchor);
+    end = addDays(start, 6);
+  }else{
+    start = startOfWeekMonday(startOfMonth(anchor));
+    end = addDays(startOfWeekMonday(endOfMonth(anchor)), 6);
+  }
+  const startISO = toISODate(start);
+  const endISO = toISODate(end);
+
+  const keep = [];
+  const itemsInRange = state.items.filter(it => it.date >= startISO && it.date <= endISO);
+  const itemsOutRange = state.items.filter(it => !(it.date >= startISO && it.date <= endISO));
+
+  const inRangeFiltered = filteredItems(itemsInRange);
+
+  // Remove only those in-range items that also match filters
+  const removeIds = new Set(inRangeFiltered.map(x=>x.id));
+  for(const it of itemsInRange){
+    if(!removeIds.has(it.id)) keep.push(it);
+  }
+
+  state.items = [...itemsOutRange, ...keep];
+  render();
+});
+
+document.getElementById("copyLink").addEventListener("click", async ()=>{
+  persist(); // ensure hash is current
+  const url = location.href;
+  try{
+    await navigator.clipboard.writeText(url);
+    alert("Share link copied.");
+  }catch{
+    prompt("Copy this link:", url);
+  }
+});
+
+/* =========================
+   Init
+========================= */
+function init(){
+  initFilterUI();
+
+  // Prefer URL hash (share link), else localStorage
+  const loadedHash = loadFromHash();
+  if(!loadedHash){
+    loadFromLocal();
+  }
+
+  // ensure anchor date present
+  if(!state.anchorDate) state.anchorDate = toISODate(new Date());
+
+  // build tag filter list
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
